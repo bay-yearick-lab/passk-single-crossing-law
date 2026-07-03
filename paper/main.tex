@@ -1,0 +1,566 @@
+\documentclass[11pt]{article}
+
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usepackage{varwidth}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\emergencystretch=1.5em
+\setlist[enumerate]{topsep=0.25em,itemsep=0.2em,leftmargin=1.6em}
+\setlist[itemize]{topsep=0.25em,itemsep=0.2em,leftmargin=1.6em}
+\titlespacing*{\section}{0pt}{1.1em}{0.45em}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.3em}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.8em}{}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\pass}{\operatorname{pass}}
+\newcommand{\miss}{\operatorname{miss}}
+\newcommand{\cov}{\operatorname{cov}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Svar}{S^{-}}
+\newcommand{\kstar}{k^{\star}}
+
+% palette for the schematic and tables (corporate, navy-anchored)
+\definecolor{cnavy}{HTML}{1F4E79}
+\definecolor{cred}{HTML}{B3472D}
+\definecolor{cink}{HTML}{16202B}
+\definecolor{cpanel}{HTML}{EEF1F4}
+\definecolor{carrow}{HTML}{8A94A0}
+
+\newcommand{\papertitle}{The Single-Crossing Law:\\[2pt]
+The pass@$k$ Crossover in {RLVR} Is a Theorem, Not a Finding}
+\hypersetup{pdftitle={The Single-Crossing Law: The pass@k Crossover in RLVR Is a Theorem, Not a Finding},
+  pdfauthor={Yong Yi Bay and Kathleen A. Yearick},
+  pdfkeywords={pass@k, RLVR, test-time scaling, sharpening, diversity collapse,
+  reasoning boundary, coverage, single-crossing, total positivity,
+  variation diminishing, Laplace transform, Karlin}}
+\newsavebox{\papertitlebox}
+\newcommand{\paperfrontmatter}{%
+\begin{center}
+\vspace*{-0.62in}
+\begin{lrbox}{\papertitlebox}%
+\begin{varwidth}{\textwidth}
+\centering
+{\Large\bfseries \papertitle\par}
+\end{varwidth}%
+\end{lrbox}%
+\rule{\linewidth}{1.1pt}\par
+\vspace{0.55em}
+\usebox{\papertitlebox}\par
+\vspace{0.55em}
+\rule{\linewidth}{1.1pt}\par
+\vspace{1.7em}
+{\textbf{Yong Yi Bay}\textsuperscript{*}\hspace{2.4em}\textbf{Kathleen A. Yearick}\textsuperscript{*}\par}
+\vspace{0.5em}
+PhD, University of Illinois at Urbana-Champaign\par
+\let\thefootnote\relax\footnotetext{\textsuperscript{*}Equal contribution. Correspondence: \texttt{\{yongyibay, kallie.a.yearick\}@gmail.com}.}
+\vspace{1.9em}
+\end{center}
+}
+
+\newenvironment{paperabstract}
+{\begin{center}\textbf{\textsc{\textls[120]{Abstract}}}\end{center}
+\begin{list}{}{\leftmargin=0.78in\rightmargin=0.78in}\item\small}
+{\end{list}\normalsize}
+
+\newcommand{\paperkeywords}[1]{\noindent\textbf{\textit{Keywords}} #1\par\vspace{0.65em}}
+
+\begin{document}
+\paperfrontmatter
+
+\begin{paperabstract}
+Reinforcement learning is either making language models genuinely smarter or just making them more confident and less curious, and a year of benchmarks has not settled the fight. Both camps point to the same picture: train a model with verifiable rewards (RLVR) and it wins on the first answer but loses across many, its base model catching and passing it as the samples pile up. Plotted against the budget $k$, the two $\pass@k$ curves cross, once, cleanly, in figure after figure. One camp calls that crossover proof that RLVR only \emph{sharpens} what the base already knew; another finds settings with no crossover and claims real expansion; a third blames the metric; and a stream of algorithms is built to train the crossing away. Every side reads the crossing as evidence about models. It is not evidence; it is a theorem. $\pass@k$ is the Laplace transform of one thing, how hard the problems are for the model, and sharpening is a single-crossing change of that difficulty. A classical property of such transforms (Karlin's variation-diminishing property) forbids more than one crossing, and forces exactly one when $\pass@1$ rises without new coverage, at a closed-form pivot $\kstar$. The lone crossing in every plot is then not a property of today's models; it is the only shape the mathematics allows. Two verdicts follow. No sharpening can sit above the base curve at every budget: the $\pass@1$ bought by concentrating probability is repaid in $\pass@k$, exactly once. And the crossover is a \emph{certificate}: its presence proves the reasoning boundary held still, a lasting lead proves it moved, so the whole expansion debate collapses to the sign of one gap, and on released numbers from six RL algorithms and a training sweep the sign lands as predicted. The argument was never empirical; it was a theorem waiting to be written.
+\end{paperabstract}
+
+\paperkeywords{pass@$k$ $\cdot$ RLVR $\cdot$ sharpening $\cdot$ diversity collapse $\cdot$ reasoning boundary $\cdot$ coverage $\cdot$ single-crossing $\cdot$ total positivity $\cdot$ variation-diminishing $\cdot$ Laplace transform $\cdot$ Karlin}
+
+\section{Introduction and roadmap}
+
+Train a language model with verifiable rewards and its single-sample accuracy goes up. Now ask for many independent attempts and keep the best one. A strange thing appears: past a few dozen samples the \emph{untrained} base model can catch, and sometimes pass, its RL-trained descendant. A base model behaves like a curious but scattered student: unreliable on any single try, yet apt to stumble onto the answer across many. RL coaches that student toward its most confident line, sharpening the first answer at the cost of the stray routes that once paid off. Plotted against the sampling budget $k$, the two $\pass@k$ curves cross \citep{yue2025limit}. The pattern is now hard to dismiss: it appears across model families, RL algorithms, and math, code, and visual benchmarks \citep{yue2025limit,breadthdepth2025}. It has also become the central argument over what RLVR actually buys. One camp reads the crossover as evidence that RL does not expand a model's reasoning, only \emph{sharpens} its output distribution toward answers the base model could already find \citep{yue2025limit,wu2025invisibleleash}. Another reports settings with no crossover and argues that the frontier really moved \citep{prolongedrl2025,passkt2026}. A third argues that ordinary $\pass@k$ can flatter the base model when lucky final answers receive credit that reasoning-aware grading would revoke \citep{wen2026cotpassk}. In between, a growing list of algorithms tries to train the crossover away, either by preserving diversity or by rewarding $\pass@k$ directly \citep{peng2025support,dphrl2025,chen2025passktraining}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_mechanism.pdf}
+\caption{Schematic of the sharpening mechanism and the single crossover it forces. \emph{Left:} illustrative base and RL difficulty densities. \emph{Right:} the resulting $\pass@k$ curves and the pivot $\kstar$.}
+\label{fig:mechanism}
+\end{figure}
+
+This note makes a narrower, more structural claim. Given RLVR's usual sharpening account, the crossover is less a phenomenon to explain or remove than one to derive. It is forced by the metric. Once $\pass@k$ is read as the right classical object, the clean one-time crossover that appears in figure after figure has a reason and a pivot, and serves as a certificate.
+
+\textbf{The lens.} Fix a policy and look problem by problem. For one problem, write $p$ for the probability a single sampled answer is correct. Easy problems have large $p$; hard problems have small $p$. Across a benchmark, those $p$'s form a histogram $H$, the policy's \emph{difficulty distribution}. The headline metric is built from that histogram: with $u=1-p$ the per-sample failure rate,
+\begin{equation}
+\miss@k \;=\; 1-\pass@k \;=\; \E_H\!\big[(1-p)^k\big] \;=\; \E[u^k]
+\;=\; \int_0^1 u^k\,dH(u),
+\label{eq:moment}
+\end{equation}
+so the sequence $\{\miss@k\}_{k\ge1}$ is \emph{the moment sequence} of the failure rate, and $\pass@k$ is one minus it. Reading $k$ as continuous and substituting $u=e^{-x}$ with $x=-\ln(1-p)\ge0$ the ``difficulty in nats,''
+\begin{equation}
+\miss@k \;=\; \int_0^\infty e^{-kx}\,dG(x),
+\label{eq:laplace}
+\end{equation}
+the Laplace transform of the difficulty distribution. In plain language, $\pass@k$ is a shadow cast by the distribution of problem difficulties. Coverage, the fraction of problems ever solved in the infinite-sampling idealization, is the limiting value $\cov=\pass@\infty=1-H(\{p=0\})$.
+
+\textbf{The mechanism.} The sharpening story says that RL moves probability mass outward: problems it can lock in move toward $p\approx1$, while problems it cannot maintain move toward $p\approx0$ \citep{yue2025limit,wu2025invisibleleash,peng2025support}. In the difficulty histogram, that is a \emph{single-crossing} change (Figure~\ref{fig:mechanism}, left): RL has more mass at the two ends and less in the middle. The transform~\eqref{eq:moment} now does the mathematical work. The kernel $u^k$ is strictly totally positive in $(k,u)$, and totally positive kernels are \emph{variation-diminishing} \citep{karlin1968total,schoenberg1951polya}: they cannot create extra sign changes. So a one-crossing change in difficulty can become at most a one-crossing change in $\pass@k$. If RL raises $\pass@1$ but does not add coverage, ``at most one'' becomes ``exactly one'': the curves cross once, at a pivot $\kstar$ (Figure~\ref{fig:mechanism}, right). Section~\ref{sec:theorem} shows why the single-crossing input is not just a cartoon. Idealized answer-level tilting would raise \emph{every} solve rate and forbid the crossover; the observed crossover appears when mode-seeking sharpening turns lost hard problems into a never-solved floor.
+
+\textbf{Three consequences.} Each is immediate and reusable.
+\begin{itemize}
+\item \emph{No free lunch.} Under sharpening, no amount of RL can lift $\pass@k$ above the base curve at every $k$. Buying $\pass@1$ by concentrating mass is paid back in $\pass@k$, and (this is the precise part) paid back exactly once. The much-discussed ``$\pass@1$ up, $\pass@k$ down'' tradeoff is a sign-change count, not a tendency.
+\item \emph{A certificate for the debate.} A crossover means the RL model did not add coverage; a widening large-$k$ lead means it did. ``Sharpening'' and ``expansion'' are not competing interpretations of the same curve. They are two branches of one theorem, separated by the sign of the large-$k$ gap (Figure~\ref{fig:diagnostic}).
+\item \emph{A pivot worth reporting.} The crossover location is, to leading order, $\kstar=\big[(C_b-C_r)/(\pi_0^{R}-\pi_0^{B})\big]^{1/\alpha}$, a ratio of two curve features, namely how fast each policy's coverage rises ($C$) and how much never-solved mass it carries ($\pi_0$), and a tail exponent $\alpha$.
+\end{itemize}
+
+\textbf{What's new.} The contribution is not the empirical discovery that crossovers happen. The contribution is the mechanism that makes them mathematically legible. This note shows that $\pass@k$ is a moment sequence and a Laplace transform of the difficulty distribution (Proposition~\ref{prop:laplace}); that the kernel $u^k$ is totally positive, so Karlin's variation-diminishing property turns ``sharpening hurts large-$k$ $\pass@k$'' into the exact statement that the curves cross \emph{once} (Theorem~\ref{thm:single}); that the conclusion is stable to noisy estimated curves (Theorem~\ref{thm:stable}); and that the crossing is also a coverage certificate, deciding the sharpening-versus-expansion question result by result. It then \emph{derives} the single-crossing input from the RLVR update itself, mode-seeking tilting of solutions with a never-solved floor, uniform across problems or not (Section~\ref{sec:mechanism}), and gives the crossover location in closed form (Corollary~\ref{cor:pivot}), a governing quantity solved for rather than searched \citep{bay2026kore}. The reading sits alongside a now-rich empirical record of the crossover \citep{yue2025limit,breadthdepth2025}, the heavy-tailed difficulty picture of coverage \citep{schaeffer2025powerlaws,kazdan2025passk}, support- and entropy-based accounts of RLVR's reach \citep{wu2025invisibleleash,cui2025entropy}, $\pass@k$ read as a training signal or objective \citep{passkdiagnostic2025,chen2025passktraining}, and the tool-use expansion regime \citep{passkt2026}; its classical instrument is total positivity \citep{karlin1968total,schoenberg1951polya}, and the KL-optimal tilt it builds on is \citet{rafailov2023dpo} and \citet{korbak2022rlasbayes}.
+
+The note is meant to be reused: a citable derivation, not a new algorithm. Section~\ref{sec:object} fixes $\pass@k$ as the Laplace transform of difficulty and marks the scope of the exact claims. Section~\ref{sec:theorem} defines sharpening, states the single-crossing theorem and its no-free-lunch corollary, and gives the pivot. Section~\ref{sec:diagnostic} turns the theorem into a coverage certificate and applies it to released RLVR curves. Section~\ref{sec:practice} collects the formulas, the one-bit test, and a reporting checklist. All source, released numbers, and figure code are available at \url{https://github.com/bay-yearick-lab/passk-single-crossing-law}.
+
+\section{$\pass@k$ is the Laplace transform of difficulty}
+\label{sec:object}
+
+One re-description carries the whole paper. A $\pass@k$ curve is not just a plotted benchmark score; it is one minus the Laplace transform of a difficulty distribution. This section states that object carefully and marks the boundary of the exact claims, so the later theorem has no hidden moving parts.
+
+\textbf{Setup.} Fix a benchmark and a policy. For problem $q$, repeated samples are scored by a verifier; write $p_q$ for the chance that one sample is correct. Drawing a problem at random makes $p\in[0,1]$ itself random: it is large for easy problems and small for hard ones. Its distribution $H$ is the policy's \emph{difficulty distribution}. The standard unbiased estimand \citep{chen2021codex} treats the $k$ attempts on a fixed problem as independent, so the probability of solving that problem at least once is $1-(1-p_q)^k$. Averaging over the benchmark gives
+\begin{equation}
+\pass@k \;=\; \E_H\!\big[\,1-(1-p)^k\,\big],
+\qquad
+\miss@k \;=\; \E_H\!\big[(1-p)^k\big].
+\label{eq:passk_def}
+\end{equation}
+Equation~\eqref{eq:passk_def} is exactly \eqref{eq:moment}. The following proposition records the reading that organizes the rest of the note.
+
+\begin{proposition}[$\pass@k$ is a moment sequence / Laplace transform]
+\label{prop:laplace}
+Let $u=1-p$ have distribution $\tilde H$ on $[0,1]$ and let $x=-\ln u\in[0,\infty]$ have distribution $G$. Then
+\begin{equation}
+\miss@k \;=\; \int_0^1 u^k\,d\tilde H(u) \;=\; \int_0^\infty e^{-kx}\,dG(x),
+\label{eq:both}
+\end{equation}
+so $\{\miss@k\}_{k\ge0}$ is the (Hausdorff) moment sequence of $\tilde H$ and, for real $k$, the Laplace transform of $G$. The never-solved mass $\pi_0=\tilde H(\{u=1\})=G(\{x=\infty\})$ is the floor: $\miss@k\downarrow\pi_0$ and $\pass@k\uparrow 1-\pi_0=\cov$ as $k\to\infty$.
+\end{proposition}
+
+\begin{proof}
+Substitute $u=1-p$ in \eqref{eq:passk_def} for the first equality and $u=e^{-x}$ for the second; both are changes of variable in the same expectation. Monotone convergence gives $\E[u^k]\to\tilde H(\{1\})=\pi_0$ as $k\to\infty$, since $u^k\to\mathbf 1\{u=1\}$.
+\end{proof}
+
+This reframing is elementary but load-bearing. For a non-specialist, the lesson is: the curve is an X-ray of how many problems are easy, middling, hard, or effectively impossible for the model. For an expert, the objects are familiar: coverage curves, $\pass@k$, and the never-solved floor are the transform, decay rate, and mass at infinity of one distribution. The slow, log-linear coverage curves of \citet{brown2024monkeys} are not mysterious under this lens: a Laplace transform of a difficulty law with a heavy tail toward $p=0$ decays as a power law, the heterogeneity law of \citet{schaeffer2025powerlaws}, and the same one-policy difficulty machinery extrapolates $\pass@k$ from small budgets \citep{kazdan2025passk}. The reading here is different: fitting the whole transform for one policy is never needed, only how it changes between \emph{two} policies, because that response is governed by a structural property of the kernel that holds for every $H$.
+
+\subsection{Scope of the exact claims}
+\label{sec:scope}
+
+The theorem is sharp because its assumptions are narrow. First, $\pass@k$ is read as the independent-given-problem estimand~\eqref{eq:passk_def}, the unbiased metric used in practice \citep{chen2021codex}. Real samples from the same problem are positively correlated, so $k$ nominal tries may behave like fewer independent tries \citep{bay2026correlated}. That changes the horizontal scale of the plot, but not the sign pattern of the base-vs-RL gap, which is all the theorem uses (Proposition~\ref{prop:corr}).
+
+Second, the state variable is the difficulty distribution. Two policies are compared through their laws $H_b,H_r$ of $p$, and ``what RL did'' is the change $H_b\to H_r$. The verifier is treated as part of the metric. A stricter verifier that checks the reasoning chain defines a stricter solve event, hence a different difficulty law, and can move a result across the debate \citep{wen2026cotpassk}. The theorem applies verbatim to whichever solve event the plotted curves use. Under these assumptions, Section~\ref{sec:theorem} is exact for any $H$.
+
+\subsection{Exact, effective, and finite-budget coverage}
+\label{sec:coverage}
+
+The coverage floor was just written as the mass at \emph{exactly} $p=0$. A careful reader should push on that. In real sampling, a problem may not be mathematically impossible; it may just be so unlikely that no feasible budget will ever find it. Three readings of ``coverage'' are therefore worth separating. The point is reassuring: the same law is visible under all three, so the argument does not depend on pretending that finite experiments reveal literal zeros.
+
+\begin{itemize}
+\item \emph{Exact} coverage $\cov=1-\pi_0$ with $\pi_0=\Prob[p=0]$: the $k\to\infty$ idealization.
+\item \emph{Effective} coverage $\cov_\tau=1-\Prob[p\le\tau]$: a problem whose per-sample solve rate is below the samplable threshold $\tau$ is operationally never-solved.
+\item \emph{Finite-budget} coverage $\cov_K=\pass@K$ at the largest budget $K$ actually run: the number a paper reports.
+\end{itemize}
+
+\begin{proposition}[Three coverage notions, one law]
+\label{prop:coverage}
+(a) The single-crossing law (Theorem~\ref{thm:single}) and the certificate (Corollary~\ref{cor:nfl}) hold verbatim with the finite-budget $\cov_K=\pass@K$ in place of $\cov=\pass@\infty$, read at the largest measured $K$, because the proof uses only the endpoint signs $g(1)>0$ and $g(K)<0$ of the measured window, never the limit itself. (b) Replacing the exact atom at $p=0$ by an \emph{effective} atom spread on $[0,\tau]$, for $\tau$ below the sharpening threshold $p^\dagger$ (Definition~\ref{def:sharpen}), leaves the CDF gap $\psi=F_b-F_r$ single-crossing, so Theorem~\ref{thm:single} is unchanged on $k\in[1,\infty)$. (c) A merely effective, leaky floor (mass at a small solve rate $\tau>0$ rather than at $0$) can admit a second crossover, but only at $k\gtrsim1/\tau$; when $\tau\lesssim1/K$ it sits below the budget's resolution and the law holds across the entire window $[1,K]$.
+\end{proposition}
+
+\begin{proof}
+(a) is immediate from the proof of Theorem~\ref{thm:single}: the unique sign change of $g$ is pinned by $g(1)>0$ and the sign of $g$ at the right end of the window, and $\sgn g(K)=\sgn\big(\cov_K^{\,r}-\cov_K^{\,b}\big)$ for any finite $K$ past the pivot. (b) An effective atom on $[0,\tau]$ adds mass to $F_r$ only below $\tau$, so $\psi<0$ persists there; with $\tau\le p^\dagger$ no mass crosses the threshold, so no interior sign change of $\psi$ is created. (c) Mass $\varepsilon_m$ at solve rate $\tau$ contributes $\varepsilon_m(1-\tau)^k\approx\varepsilon_m e^{-\tau k}$ to $\miss@k$, which is essentially the constant $\varepsilon_m$ (a floor) for $k\ll1/\tau$ and only decays for $k\gtrsim1/\tau$; the budget where $\pass@k_{\,r}$ rises again, the would-be second crossover, is therefore pushed to $k\sim1/\tau$, beyond $K$ whenever $\tau\lesssim1/K$.
+\end{proof}
+
+Part (c) is the precise version of a practical distinction. A true never-solved atom forbids a second crossover forever; an effective atom merely postpones it past the sampled budget. On any finite $\pass@k$ table, the two look the same. That is why the certificate is read at the largest measured $K$ (for example, $k=256$) rather than at an unreachable infinity, and why the leaky-sharpening counterexample in Appendix~\ref{app:repro} needs its leak set above the budget's resolution to expose a second crossing at all.
+
+\section{The single-crossing theorem}
+\label{sec:theorem}
+
+This is the core of the paper. The informal sentence ``RL sharpens'' becomes a statement about sign changes. From that one statement come two reusable consequences: a no-free-lunch ceiling on what sharpening can buy, and a closed-form pivot for where the early RL advantage stops paying.
+
+\subsection{Sharpening is mode-seeking tilting}
+\label{sec:mechanism}
+
+The theorem below takes a single-crossing change of difficulty as input. Before stating it, that input must be earned. Why should RLVR create a one-crossing difficulty shift in the first place? The answer is that ordinary reward tilting and mode-seeking sharpening do very different things.
+
+\textbf{The puzzle: idealized tilting forbids the crossover.} If RL merely reweighted all correct answers upward, no crossover would appear. The KL-regularized RL objective has the closed-form optimum $\pi_r(y\mid q)\propto\pi_b(y\mid q)\,e^{r(y,q)/\beta}$: reweight each candidate solution $y$ by the exponential of its reward and renormalize \citep{rafailov2023dpo,korbak2022rlasbayes}. For a binary verifiable reward, correct solutions are multiplied by $c=e^{1/\beta}>1$ and incorrect ones by $1$. Read \emph{at the level of the answer}, this maps a problem's solve probability by
+\begin{equation}
+p\;\longmapsto\;T_{\mathrm{ans}}(p)=\frac{c\,p}{c\,p+(1-p)},
+\label{eq:answertilt}
+\end{equation}
+a M\"obius map with $T_{\mathrm{ans}}(p)>p$ for every $p\in(0,1)$ when $c>1$. Idealized tilting \emph{raises every solve rate}: it adds coverage, lifts $\pass@k$ at every $k$, and can never produce a crossover. The textbook optimum predicts the opposite of what is widely observed, so the crossover must come from how RL departs from \eqref{eq:answertilt}.
+
+\textbf{The mechanism: mode-seeking on solutions.} Real RLVR is not handed the full set of correct answers. It updates the \emph{solutions it samples}. As entropy falls, probability concentrates on the model's modal trajectory \citep{cui2025entropy,yue2025limit}, the tilt toward a model's own highest-scoring responses formalized as \emph{sharpening} in the self-improvement literature \citep{huang2025sharpen}. A compact way to write that sharpening is to stretch the log-odds of the dominant solution: with $\ell=\operatorname{logit}p$,
+\begin{equation}
+p\;\longmapsto\;T_\gamma(p)=\sigma(\gamma\,\ell)=\frac{p^\gamma}{p^\gamma+(1-p)^\gamma},
+\qquad \gamma>1,
+\label{eq:modetilt}
+\end{equation}
+the temperature-$1/\gamma$ sharpening of the answer distribution. On problems where the correct answer is already the policy's mode (above the strongest distractor) $T_\gamma$ drives $p\to1$ (locked in). On problems where it is not, $T_\gamma$ drives $p\to0$: the rare correct path the base would occasionally sample is extinguished, and the problem falls to the never-solved atom. Sharpening thus teaches the model to stop wandering: a gain when the wandering only wasted time, a loss when the wandering was the one route by which the base ever reached the answer. The two ends are not symmetric: the high end shifts smoothly toward $1$, the low end \emph{collapses to a point mass at $0$}, and that asymmetry is the whole content of ``sharpening,'' the part \eqref{eq:answertilt} lacks. The atom, once reached, is also where the learning signal ends: Group Relative Policy Optimization (GRPO), the workhorse RLVR update, sizes each prompt's gradient by the group's own reward standard deviation, which vanishes when every sample fails, so a problem the policy stops solving stops teaching it \citep{bay2026grpostd}.
+
+\begin{lemma}[Mode-seeking sharpening is single-crossing]
+\label{lem:mech}
+Let each problem $q$ be tilted by its own increasing $T_q:(0,1)\to(0,1)$, optionally composed with a collapse of $[0,p_0]$ to the atom at $0$, and let $H_r$ be the pushforward of an \emph{arbitrary} base difficulty $H_b$, with CDF gap $\psi=F_b-F_r$.
+\emph{(a) Common threshold.} If every $T_q$ crosses the diagonal at one shared $p^\dagger\ge p_0$ ($T_q(p)<p$ for $p<p^\dagger$, $T_q(p)>p$ for $p>p^\dagger$), then $\psi$ changes sign exactly once on $(0,1)$, for any assignment of tilt strengths: $\psi\le0$ below $p^\dagger$ (RL holds more hard mass, $\pi_0^R\ge\pi_0^B$) and $\psi\ge0$ above (RL holds more easy mass). The mode-seeking tilt \eqref{eq:modetilt} is such a family (fixed point at the distractor threshold).
+\emph{(b) Scattered thresholds.} If instead each $T_q$ crosses the diagonal at its own $p_q^\dagger\in[t^-,t^+]$, then $\psi\le0$ on $(0,t^-)$ and $\psi\ge0$ on $(t^+,1)$: every sign change beyond the first is confined to the threshold band, and $\psi$ sits within $\varepsilon=\sup_{[t^-,t^+]}|\psi|$ of a single-crossing gap in sup-norm.
+\end{lemma}
+
+\begin{proof}
+(a) Fix $x<p^\dagger$: mass at $p\le x$ moves down (or collapses to the atom) and stays at or below $x$, mass in $(x,p^\dagger)$ can cross $x$ only downward, and mass above $p^\dagger$ never descends past $p^\dagger$, so $F_r(x)\ge F_b(x)$ and $\psi(x)\le0$; the mirror argument above $p^\dagger$ gives $\psi\ge0$ there, and a tilt that moves mass on both sides realizes the sign change. For a single smooth $T$ the same reads off directly: $F_r(p)=F_b(T^{-1}(p))$, so $\sgn\psi(p)=\sgn\big(T(p)-p\big)$, with the collapse only deepening $\psi<0$ near $0$. (b) For $x<t^-$ every threshold sits above $x$, so the argument of (a) applies verbatim and $\psi(x)\le0$; symmetrically $\psi\ge0$ above $t^+$. Setting $\psi_0=\psi$ outside $[t^-,t^+]$ and $\psi_0=0$ inside gives a single-crossing gap with $\lVert\psi-\psi_0\rVert_\infty=\sup_{[t^-,t^+]}|\psi|$. \end{proof}
+
+Thus single-crossing (Definition~\ref{def:sharpen}) is a \emph{consequence} of the update, not a decorative assumption. Part (a) requires no common tilt strength across problems; Appendix~\ref{app:repro} confirms it on $8{,}000$ random bases and $4{,}000$ more trials in which each problem draws its own tilt strength. Part (b) prices the realistic leak. If different problems sharpen around slightly different distractor thresholds, $\psi$ may wiggle, but only inside that threshold band. Theorem~\ref{thm:stable} turns that wiggle into an $\varepsilon$-band around the pivot; across $2{,}000$ scattered-threshold trials no $\pass@k$ sign change escapes it (Appendix~\ref{app:repro}). The punchline is deliberately plain: \emph{the crossover exists because coverage loss is turned into a floor.} If the discarded hard mass were merely thinned to small-but-positive solve rates instead of collapsed to $0$, the CDF gap could cross twice and so could $\pass@k$ (Appendix~\ref{app:repro}; Table~\ref{tab:diagnostic}, last row). One crossing, rather than none or two, is the fingerprint of mode-seeking with a hard never-solved floor.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_tilt.pdf}
+\caption{Where the single-crossing input comes from. \emph{Left:} the answer-level tilt~\eqref{eq:answertilt} against mode-seeking sharpening~\eqref{eq:modetilt}, exact maps drawn as curves. \emph{Right:} the CDF gap $\psi=F_b-F_r$ they induce on an illustrative base difficulty.}
+\label{fig:tilt}
+\end{figure}
+
+\subsection{Sharpening, made precise}
+
+The phrase ``RL sharpens'' now needs a precise meaning. The intuitive picture is probability mass moving outward: some problems become almost sure wins, while others become effectively lost. The robust mathematical fingerprint of that move is one crossing of the \emph{cumulative} distributions (equivalently, of the densities away from the never-solved atom).
+
+\begin{definition}[Single-crossing sharpening]
+\label{def:sharpen}
+The change $H_b\to H_r$ is a \emph{sharpening} if mass moves outward, made precise as a single crossing of the cumulative distributions: the CDF gap $\psi=F_b-F_r$ changes sign exactly once on $(0,1)$, from negative (RL holds more low-$p$ mass, including a weakly larger never-solved atom $\pi_0^{R}\ge\pi_0^{B}$) to positive (RL holds more high-$p$ mass). Equivalently, where densities exist the interior $h_b-h_r$ is positive below a threshold $p^\dagger$ and negative above, with the coverage loss carried entirely by the atom at $p=0$. This is the dispersive ordering that mode-seeking tilting induces (Lemma~\ref{lem:mech}a).
+\end{definition}
+
+Definition~\ref{def:sharpen} is exactly the picture in every diversity-collapse paper \citep{yue2025limit,peng2025support,dphrl2025} and in Figure~\ref{fig:mechanism} (left): a tall new peak near $p=1$, a thinned middle, and a heavier never-solved atom. In plain terms, sharpening turns gray into black and white: near-sure wins at one end, effectively-never-solved problems at the other, and an emptied middle between. It is also what the KL-regularized RL optimum does to the answer distribution (reweight by the exponentiated reward and renormalize) when the reweighting is read at the level of whole solutions rather than the true answer set, the regime in which sharpening can lower a problem's solve rate.
+
+\subsection{The theorem}
+
+The proof engine is one identity. Integrating $\pass@k$ by parts turns the pass@k gap into a transform of the \emph{cumulative} difficulty gap. This is helpful for two audiences at once: it avoids signed-measure bookkeeping for experts, and it keeps the story tied to the visible CDF crossing for readers tracking the picture.
+
+\begin{proposition}[CDF form of the $\pass@k$ gap]
+\label{prop:cdf}
+For two policies with difficulty CDFs $F_b,F_r$ and gap $\psi=F_b-F_r$,
+\begin{equation}
+g(k)\;=\;\pass@k_{\,r}-\pass@k_{\,b}\;=\;k\int_0^1 (1-p)^{k-1}\,\psi(p)\,dp .
+\label{eq:ibp}
+\end{equation}
+The kernel $(1-p)^{k-1}$ is strictly totally positive, so $\Svar(g)\le\Svar(\psi)$: the $\pass@k$ gap changes sign no more often than the CDF gap does.
+\end{proposition}
+
+\begin{proof}
+Integrating $\pass@k=\int_0^1\big(1-(1-p)^k\big)\,dF(p)$ by parts, the boundary term equals $1$ for either policy and cancels in the difference, leaving $\pass@k=1-k\int_0^1(1-p)^{k-1}F(p)\,dp$; subtracting gives \eqref{eq:ibp}. With $x=-\ln(1-p)$ the kernel is $e^{-(k-1)x}$, strictly totally positive, and Karlin's variation-diminishing property \citep{karlin1968total} bounds the sign changes.
+\end{proof}
+
+\begin{theorem}[The Single-Crossing Law: $\pass@k$ curves cross at most once under sharpening]
+\label{thm:single}
+Let $H_b,H_r$ be difficulty distributions and let
+\[
+g(k) \;=\; \pass@k_{\,r}-\pass@k_{\,b} \;=\; \miss@k_{\,b}-\miss@k_{\,r}
+\;=\; \int_0^1 u^k\,d\nu(u),
+\qquad \nu=\tilde H_b-\tilde H_r .
+\]
+If the change is a single-crossing sharpening (Definition~\ref{def:sharpen}), then $g$ has at most one sign change on $k\in[1,\infty)$. If in addition
+\[
+\textnormal{(i)}\ \ \pass@1_{\,r}>\pass@1_{\,b}\ \ (\text{RL improves }\pass@1),
+\quad
+\textnormal{(ii)}\ \ \cov_r<\cov_b\ \ (\text{RL loses coverage}),
+\]
+then $g$ has \emph{exactly} one sign change: there is a unique pivot $\kstar\in(1,\infty)$ with
+\[
+\pass@k_{\,r}>\pass@k_{\,b}\ \text{ for } k<\kstar,
+\qquad
+\pass@k_{\,r}<\pass@k_{\,b}\ \text{ for } k>\kstar .
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch (full proof in Appendix~\ref{app:proof})]
+By Proposition~\ref{prop:cdf}, $g(k)=k\int_0^1(1-p)^{k-1}\psi(p)\,dp$ with $\psi=F_b-F_r$ and the kernel strictly totally positive, so $\Svar(g)\le\Svar(\psi)$. A single-crossing sharpening has $\Svar(\psi)=1$ (Definition~\ref{def:sharpen}, itself supplied by the mode-seeking mechanism via Lemma~\ref{lem:mech}a), so $g$ changes sign at most once. For the endpoints, $g(1)=\pass@1_r-\pass@1_b>0$ by (i), and $g(\infty)=\cov_r-\cov_b<0$ by (ii) (Proposition~\ref{prop:laplace}). A function with at most one sign change, positive at $k=1$ and negative as $k\to\infty$, has exactly one, the pivot $\kstar$. (Single-crossing alone gives ``at most one''; the strict coverage loss in (ii) is what makes it ``exactly one.'')
+\end{proof}
+
+The architecture of the claim is worth seeing at once. The word ``theorem'' is doing precise work, but it is conditional work. Every layer above the rule is exact mathematics; the empirical premise sits at the bottom: RLVR sharpens difficulty with a never-solved floor.
+
+\begin{center}
+\textbf{The law in layers: what is exact, and the one thing assumed.}\\[5pt]
+{\small
+\renewcommand{\arraystretch}{1.22}%
+\setlength{\tabcolsep}{6pt}%
+\begin{tabular}{@{}p{0.605\linewidth}l@{}}
+\toprule
+\textbf{Statement} & \textbf{Status}\\
+\midrule
+$\pass@k=\E[u^k]=\int_0^\infty e^{-kx}\,dG$ & identity (Prop.~\ref{prop:laplace})\\
+$\Svar(g)\le\Svar(\nu)$: crossings never increase & theorem (Prop.~\ref{prop:cdf})\\
+single-crossing sharpening $\Rightarrow$ one crossover & theorem (Thm.~\ref{thm:single})\\
+$\varepsilon$-approximate single-crossing $\Rightarrow$ one crossover, $\varepsilon$-band aside & theorem (Thm.~\ref{thm:stable})\\
+crossover $\Leftrightarrow$ no coverage added & theorem (Cor.~\ref{cor:nfl})\\
+the RLVR tilt makes difficulty single-crossing, any base, any strengths & lemma (Lem.~\ref{lem:mech}a)\\
+threshold scatter dents $\psi$ only inside the band, by $\varepsilon$ & lemma (Lem.~\ref{lem:mech}b)\\
+\midrule
+\rowcolor{cnavy!10} RLVR sharpens: mode-seeks with a never-solved floor & \emph{empirical premise}\\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+The theorem says the thing the field observes but has not quite stated: not ``$\pass@k$ tends to cross,'' but ``under sharpening, $\pass@k$ can cross at most once.'' The clean intersection in a published figure is therefore not just a stylized fact about today's models. It is what a variation-diminishing transform must produce from a single-crossing input. Figure~\ref{fig:vdp} shows the bound directly: across $30{,}000$ random policy pairs the number of $\pass@k$ crossings never exceeds the number of difficulty crossings, and a difficulty change that crosses twice is \emph{required} before $\pass@k$ can cross twice. The single-crossing assumption is doing real work, not decoration.
+
+The law also survives a direct numerical assault (Appendix~\ref{app:repro}). Across the $30{,}000$ random policy pairs of the variation-diminishing sweep \emph{and} the $12{,}000$ random base difficulties (unimodal and U-shaped, with common and with problem-specific tilt strengths) pushed through the actual mode-seeking sharpening map~\eqref{eq:modetilt}, the Karlin bound $\Svar(g)\le\Svar(\psi)$ is \emph{never} violated, and a single-crossing sharpening \emph{never} yields more than one $\pass@k$ crossing in any of the $42{,}000$ cases. The only way to obtain two crossings is by deliberately breaking the single-crossing input (a ``leaky'' sharpening that thins rather than collapses the hard mass; Appendix~\ref{app:repro}), exactly as the falsifier above demands.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_vdp.pdf}
+\caption{The variation-diminishing bound, tested on $30{,}000$ simulated random policy pairs (Appendix~\ref{app:repro}). \emph{Left:} $\pass@k$-gap crossings against difficulty crossings. \emph{Right:} the gap $g(k)$ for one- and two-crossing examples.}
+\label{fig:vdp}
+\end{figure}
+
+\subsection{Stability: an approximate sharpening still crosses once}
+\label{sec:stability}
+
+The natural worry is noise. Real difficulty laws are estimated, not given, and empirical CDF gaps will not cross perfectly once. A law that required a perfect single-crossing input would be too brittle to use. This one is not. The same kernel that forces the crossing also damps departures from single-crossing, so the conclusion degrades by no more than the size of the departure, with no amplification in $k$.
+
+\begin{theorem}[Stability of the Single-Crossing Law]
+\label{thm:stable}
+Let $g=\pass@k_{\,r}-\pass@k_{\,b}$, and let $g_0$ be the $\pass@k$ gap of a single-crossing surrogate. Suppose the difficulty change is within $\varepsilon$ of single-crossing, measured either as the total variation $\lVert\nu-\nu_0\rVert_{\mathrm{TV}}\le\varepsilon$ of the signed-measure perturbation, or as the sup-norm $\lVert\psi-\psi_0\rVert_\infty\le\varepsilon$ of the CDF-gap perturbation, with $\nu_0$ (resp.\ $\psi_0$) single-crossing. Then
+\begin{equation}
+\lVert g-g_0\rVert_\infty\;\le\;\varepsilon\qquad\text{for all }k\ge1,
+\label{eq:stable}
+\end{equation}
+and $g_0$ has at most one sign change. Hence $\sgn g(k)=\sgn g_0(k)$ wherever $|g_0(k)|>\varepsilon$: every sign change of $g$ past the single pivot is confined to the band $\{k:|g_0(k)|\le\varepsilon\}$ around it, where $|g(k)|\le2\varepsilon$.
+\end{theorem}
+
+The constant is $1$, not a power of $k$. The kernel does the averaging: $u^k\le1$ on $[0,1]$ (equivalently $k(1-p)^{k-1}$ is a probability density), so the transform spreads a perturbation over the budget axis rather than amplifying it (Appendix~\ref{app:proof}). A difficulty change that is single-crossing up to $\varepsilon$ therefore yields a $\pass@k$ curve that is single-crossing up to an $\varepsilon$-tall band around the pivot. Where RL leads by more than $\varepsilon$ early, or trails by more than $\varepsilon$ late, the sign is the law's; only an $\varepsilon$-neighborhood of the crossover can wobble. This is what makes the certificate usable on estimated curves, since $\varepsilon$ is the Kolmogorov (sup) distance from the measured CDF gap to exact sharpening, a number the data can report. Appendix~\ref{app:repro} drives it numerically: across $5{,}000$ random total-variation-$\varepsilon$ perturbations of a single-crossing difficulty change, $\lVert g-g_0\rVert_\infty$ never exceeds $\varepsilon$ and no sign change escapes the $\varepsilon$-band.
+
+\subsection{No free lunch, and the pivot}
+
+Two consequences fall out of the single sign change: a hard ceiling on what sharpening can purchase, and the one number that says where the budget stops favoring the trained model.
+
+\begin{corollary}[No sharpening dominates]
+\label{cor:nfl}
+Under a single-crossing sharpening with $\pass@1_r>\pass@1_b$: if RL loses any coverage ($\cov_r<\cov_b$) the base curve is crossed, so RL cannot match it at large $k$. RL's curve can equal-or-beat the base at every $k$ only if no coverage is lost ($\cov_r\ge\cov_b$), and can strictly lead at large $k$ only if coverage is added ($\cov_r>\cov_b$). Moving mass onto the never-solved atom to buy $\pass@1$ is repaid in $\pass@k$, and (by Theorem~\ref{thm:single}) repaid exactly once.
+\end{corollary}
+
+\begin{proof}
+Since $g(\infty)=\cov_r-\cov_b$: if $\cov_r<\cov_b$ then $g(\infty)<0$, and with $g(1)>0$ and $\Svar(g)\le1$ there is exactly one crossover, so RL is not dominant. Conversely, if $\pass@k_r\ge\pass@k_b$ for all $k$ then $g\ge0$, forcing $g(\infty)\ge0$, i.e.\ $\cov_r\ge\cov_b$; a strict large-$k$ lead means $g(\infty)>0$, i.e.\ $\cov_r>\cov_b$.
+\end{proof}
+
+Corollary~\ref{cor:nfl} is the exact form of ``RLVR does not expand the reasoning boundary'' \citep{yue2025limit}: \emph{within sharpening}, the base $\pass@k$ curve is a frontier no reweighting can beat everywhere. Methods that do beat it everywhere (and some report doing so \citep{prolongedrl2025,passkt2026}) are therefore on a different branch. They have added coverage, which is exactly what expansion means here. The literature disagreement then becomes a measurement question: which branch is a given run on?
+
+\begin{corollary}[The pivot]
+\label{cor:pivot}
+Model each policy's tail by the difficulty power law $\miss@k\to\pi_0+C\,k^{-\alpha}$, where $\alpha$ is the shape of the solve-rate density at $p=0$ and $C$ measures how fast coverage is approached (for a $\mathrm{Beta}(\alpha,\beta)$ solvable part with weight $1-\pi_0$, $C=(1-\pi_0)\,\Gamma(\alpha+\beta)/\Gamma(\beta)$). With matched tail shape $\alpha_b\approx\alpha_r=\alpha$, the pivot solves $C_b\,k^{-\alpha}-C_r\,k^{-\alpha}=\pi_0^{R}-\pi_0^{B}$, i.e.
+\begin{equation}
+\kstar \;=\; \left[\frac{C_b-C_r}{\pi_0^{R}-\pi_0^{B}}\right]^{1/\alpha}.
+\label{eq:pivot}
+\end{equation}
+\end{corollary}
+
+Equation~\eqref{eq:pivot} reads like the picture. The pivot is late when the base approaches coverage slowly relative to RL (large $C_b-C_r$), and early when RL gives up a lot of coverage (large $\pi_0^{R}-\pi_0^{B}$). It is a leading-order estimate, exact in the power-law tail and overshooting the true root by $15$--$23\%$ across the tested cases (Appendix~\ref{app:repro}). Its practical role is simple: report it next to $\pass@1$ to say where extra samples stop favoring the trained model.
+
+\begin{quote}
+\textbf{How to break this law.} \emph{Exhibit base-vs-RL $\pass@k$ curves that cross more than once under a pure sharpening, a difficulty change whose CDF gap $\psi=F_b-F_r$ has a single sign change. By Proposition~\ref{prop:cdf} this is impossible; a clean two-crossing instance would refute the Single-Crossing Law.}
+\end{quote}
+
+\subsection{Robustness: the metric actually measured}
+\label{sec:robust}
+
+The theorem is stated for the independent-given-problem estimand~\eqref{eq:passk_def}; real $\pass@k$ is computed from same-problem samples that are positively correlated, so a nominal budget of $k$ buys fewer than $k$ independent tries. The single crossing survives this exactly.
+
+\begin{proposition}[Correlation preserves the crossing]
+\label{prop:corr}
+Suppose within-problem samples are exchangeable and the per-problem all-fail probability shares one effective-budget clock: $m_k(p)=(1-p)^{\kappa(k)}$ for a problem-independent, strictly increasing $\kappa$ with $\kappa(1)=1$. Then $\miss@k=\miss^{\mathrm{ind}}@\kappa(k)$, so $g(k)=g^{\mathrm{ind}}(\kappa(k))$ and $\Svar(g)=\Svar(g^{\mathrm{ind}})$: the single-crossing law holds verbatim and the certificate is unchanged, with the pivot rescaled to $\kstar=\kappa^{-1}(\kstar_{\mathrm{ind}})$.
+\end{proposition}
+
+\begin{proof}
+A strictly increasing reparametrization of the $k$-axis carries sign changes to sign changes bijectively, so $\Svar(g)=\Svar(g^{\mathrm{ind}})$; the endpoints are fixed because $\kappa(1)=1$ and $\kappa(\infty)=\infty$, so $g(1)$ and $g(\infty)$ are unchanged.
+\end{proof}
+
+The shared-clock form is the uniform-correlation regime, one common correlation level across problems. When correlation varies across problems the reparametrization is only approximate, but the conclusion is robust: Appendix~\ref{app:repro} pushes $1{,}522$ sharpening pairs through a genuine beta-binomial metric with intra-class correlation $\rho\in\{0.1,0.3\}$ (which is \emph{not} of the shared-clock form) and the crossing count never exceeds one and never differs from the independent case. Correlation moves the pivot; it does not add or remove crossings.
+
+\section{The crossover is a certificate: reading the debate}
+\label{sec:diagnostic}
+
+Theorem~\ref{thm:single} and Corollary~\ref{cor:nfl} turn a contested picture into a one-bit test. The sign of $g(\infty)=\cov_r-\cov_b$ is the entire content of the ``sharpening versus expansion'' question, and its finite-budget shadow is visible as the presence, absence, or delay of a crossover.
+
+The value of a one-bit test is that it removes the interpretation step. Two groups can train the same base model, plot the same curves, and leave with opposite summaries, one saying ``sharpening,'' the other ``expansion,'' because the words carry a verdict the data has not yet been asked to give. The sign of $g(\infty)$ asks for it directly. At the right end of the axis, the trained model either has a higher coverage floor than the base or it does not. The crossover is the visible trace of the second case. Reading a $\pass@k$ panel then collapses to one question at large $k$: did the RL model add coverage?
+
+\begin{quote}
+\emph{A $\pass@k$ crossover marks a faster model, not a broader one: coverage did not increase, and the reasoning boundary did not move. A lasting large-$k$ lead is the reverse, coverage added and the boundary pushed outward. The sign of the large-$k$ gap is the whole question.}
+\end{quote}
+
+Figure~\ref{fig:diagnostic} states the two branches. The left panel is the regime of \citet{yue2025limit}: RL wins early, the base wins late, the curves cross, so no coverage was added, and the ``boundary'' did not expand. The right panel is the regime reported for tool-augmented agents \citep{passkt2026}, where the RL curve pulls above the base and the gap \emph{widens} with $k$: no crossover, hence coverage added, hence real expansion. Both are predictions of the same theorem; which one occurs is set by a single sign.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_diagnostic.pdf}
+\caption{Schematic of the two branches of Theorem~\ref{thm:single}. \emph{Left:} a crossover (the \citealp{yue2025limit} regime, no coverage added). \emph{Right:} no crossover and a widening lead (the tool-use \citealp{passkt2026} regime, coverage added).}
+\label{fig:diagnostic}
+\end{figure}
+
+\textbf{On the released numbers.} The certificate is checkable on the curves that anchor the debate. The lead exhibit (Figure~\ref{fig:realdata}, left) is Omni-MATH-Test, the benchmark whose pivot falls inside the sampled budget, so the crossover is \emph{measured} rather than extrapolated. Reading the full base-vs-GRPO $\pass@k$ curve directly off \citet[][Fig.~8]{yue2025limit}, the base and RL points start $0.15$ apart at $k=1$ and close to within $0.006$ by $k=256$, the gap shrinking monotonically toward the crossover the reported anchors confirm ($\pass@1$ rises $10.2\%\!\to\!25.1\%$, $\pass@{256}$ falls $69.1\%\!\to\!68.3\%$). Fitting the two-parameter difficulty law of Corollary~\ref{cor:pivot} to the two anchors places the pivot at $\kstar\approx182$, inside the digitized window and squarely in the region where the measured curves meet: coverage lost, sharpening, no expansion. MATH500 (Figure~\ref{fig:realdata}, middle) is the contrast: the same model keeps RL ahead at $\pass@{256}$ ($96.2\%\!\to\!97.2\%$), so its fitted pivot is pushed past the data to $\kstar\approx1271$, a smaller coverage loss and a later crossover that the $k\le256$ window cannot yet show, the same branch read one step further out. Two benchmarks, two pivots, one law. The point is not the exact pivot (two anchors cannot validate a curve) but that the digitized curve lands the fitted pivot in the measured crossover, and that the reported anchors are themselves the sign test. The check is a one-line test anyone can repeat on any released $\pass@k$ table: each row of base-vs-RL $\pass@1$ and large-$k$ $\pass@k$ is an independent reading of which branch a result lives on. The signature is not a quirk of one group's pipeline: an independent team's curve on a different base model and benchmark shows the same collapse (Figure~\ref{fig:realdata}, right), the Qwen2.5-7B-Instruct base climbing from $\pass@1\approx0.05$ to all but erase KLCov-GRPO's $0.76$-wide $\pass@1$ lead by $k=4096$, near saturation, on OMEGA \citep[][Fig.~1]{breadthdepth2025}.
+
+Two reported numbers suffice because the difficulty law of Corollary~\ref{cor:pivot} carries exactly two free parameters once its tail shape is fixed: the coverage floor and the rate at which that floor is approached. A base-vs-RL pair pins both, and the question at hand needs even less, only the \emph{sign} of the large-$k$ gap rather than the precise pivot. A reader who distrusts the interpolated curve can discard it and keep the two anchors alone, since $\pass@1$ up with large-$k$ $\pass@k$ flat or down is already the no-free-lunch signature and the fitted curve only draws the rest. The check costs one subtraction and survives any reasonable choice of tail.
+
+\textbf{How far the real curve sits from exact sharpening.} Theorem~\ref{thm:stable} turns robustness into a measured number. Fitting the single-crossing law to the two Omni-MATH endpoints alone and holding the interior digitized points out of the fit, the observed $\pass@k$ gap stays within $\varepsilon\approx0.027$ in sup-norm of the exact single-crossing curve, and the implied difficulty gap is single-crossing. By Theorem~\ref{thm:stable}, the located crossover is robust to digitization error of that size: the crossing is the law's, not an artifact of where the points were read off (\texttt{code/validate\_realdata.py}). OMEGA is the same measurement on the other branch: its gap stays positive and only closes across the window, so the same fit reads it as the no-in-window-crossover side with the pivot at or past $k=4096$, precisely the finite-budget ambiguity Proposition~\ref{prop:coverage} names.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_realdata.pdf}
+\caption{The certificate on released curves. \emph{Left:} the full Omni-MATH $\pass@k$ curve digitized from \citet[][Fig.~8]{yue2025limit} (points), with the two-parameter law of Corollary~\ref{cor:pivot} fit to the $\pass@1$/$\pass@{256}$ anchors (curves); the fitted pivot $\kstar\approx182$ sits inside the measured window. \emph{Middle:} MATH500, with a later pivot $\kstar\approx1271$ beyond the window. \emph{Right:} an independent group's curve \citep[][Fig.~1]{breadthdepth2025}, the Qwen2.5-7B-Instruct base closing a $0.76$-wide $\pass@1$ gap with KLCov-GRPO to near-parity by $k=4096$ on OMEGA.}
+\label{fig:realdata}
+\end{figure}
+
+\textbf{The law across algorithms and training.} The same two-number test reads the same way well beyond a single run. Across the six RL algorithms \citet{yue2025limit} report on Qwen2.5-7B (GRPO, PPO, ReMax, RLOO, Reinforce++, DAPO; their Tables~3--4), $\pass@1$ rises by roughly $14$--$21$ points on Omni-MATH and by about $40$ on MATH500, while the $\pass@{256}$ gap never moves more than about $2$ points in either direction (Figure~\ref{fig:certificate}, right): the large single-sample gains buy essentially nothing at large $k$, exactly the no-free-lunch quadrant of Corollary~\ref{cor:nfl}. The hard benchmark (Omni-MATH) sits below zero, with coverage lost and the crossover before $k=256$, while the near-saturated MATH500 sits marginally above, its pivot pushed past the window. The training sweep is sharper still (Figure~\ref{fig:certificate}, left): as GRPO trains $150\!\to\!300\!\to\!450$ steps, $\pass@1$ keeps climbing while the $\pass@{256}$ gap falls monotonically on all three benchmarks and crosses zero on MATH500: more sharpening, more coverage loss, the pivot sliding into the measured range. This is the single-crossing law in motion: not one crossover in one figure, but a quadrant and a direction that hold across optimizers and across training time.
+
+The constructive reading is where to intervene. Because a lasting large-$k$ lead can come only from the coverage floor, a method that aims to move the boundary has exactly one target: the never-solved atom $\pi_0$. Training that reweights the middle of the difficulty law, however cleverly, redistributes mass the base could already reach and leaves $\pi_0$ in place, so the certificate keeps reporting sharpening. Methods that genuinely lower $\pi_0$, by surfacing correct solutions the base never sampled, show the no-crossover signature and earn the expansion label outright. The law turns a soft design goal (preserve diversity) into a measurable one: lift the floor \citep{peng2025support,dphrl2025}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_certificate.pdf}
+\caption{The certificate across optimizers and training time \citep[][Tables~3--4]{yue2025limit}, Qwen2.5-7B. \emph{Left:} the $\pass@{256}$ gap (RL $-$ base) against GRPO training steps. \emph{Right:} $\pass@1$ gain against $\pass@{256}$ gap across six algorithms and three benchmarks.}
+\label{fig:certificate}
+\end{figure}
+
+\textbf{What this does and does not settle.} It does not say RL is useless: $\pass@1$ is what a deployed single-shot system delivers, and sharpening raises it. It says that the \emph{boundary} measured by large-$k$ $\pass@k$ cannot be moved by sharpening alone. Any method claiming to move that boundary is making a coverage claim that the no-crossover test can check. The settled question is also an old one in new clothes: whether training carries a model beyond what it started from is the divide between interpolating inside a covered range and extrapolating past it \citep{bay2024mldl}. Algorithms that ``fix'' the crossover by preserving diversity or by rewarding the group rather than the sample \citep{peng2025support,dphrl2025,chen2025passktraining} are, in this language, trying to convert sharpening into expansion by lifting the never-solved atom rather than repainting the middle. The crossover test is the check on whether they succeeded.
+
+\section{A practitioner's toolkit}
+\label{sec:practice}
+
+Everything the law buys, in a form that can be lifted straight into a paper, benchmark report, or referee review. Table~\ref{tab:formulas} collects the formulas; Table~\ref{tab:diagnostic} is the one-bit test.
+
+Each row of Table~\ref{tab:formulas} is the same difficulty distribution seen from a different side: a transform, a coverage floor, a sign-change bound, the single-crossing law, the no-free-lunch corollary, and a closed-form pivot, none of which needs the derivation to be reused. Table~\ref{tab:diagnostic} compresses the reading of a $\pass@k$ panel into three rows, and the short checklist after it gathers the reporting habits the law recommends.
+
+\begin{table}[H]
+\centering
+\caption{Reusable formulas. Here $p$ is the per-sample solve probability, $u=1-p$, $H$ the difficulty distribution, $\pi_0=\Prob[p=0]$ the never-solved mass, and $\cov=1-\pi_0$ coverage.}
+\label{tab:formulas}
+{\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}p{0.30\linewidth}p{0.34\linewidth}p{0.28\linewidth}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Formula} & \textbf{Reading} \\
+\midrule
+$\pass@k$ as a transform & $\miss@k=\int_0^1 u^k\,dH=\int_0^\infty e^{-kx}dG$ & Moment sequence / Laplace transform of difficulty. \\
+\addlinespace[2pt]
+Coverage (floor) & $\cov=\pass@\infty=1-\pi_0$ & The Laplace mass at infinity. \\
+\addlinespace[2pt]
+Variation bound & $\Svar(\Delta\pass@k)\le\Svar(\Delta\,\text{difficulty})$ & Karlin: crossings never increase. \\
+\addlinespace[2pt]
+The Single-Crossing Law & sharpening $\Rightarrow$ one crossover & $\pass@k$ curves cross exactly once. \\
+\addlinespace[2pt]
+No free lunch & $\pass@k_r\!>\!\pass@k_b$ at large $k\Rightarrow\cov_r\!>\!\cov_b$ & A lasting lead needs new coverage. \\
+\addlinespace[2pt]
+Pivot & $\kstar=\big[(C_b-C_r)/(\pi_0^{R}-\pi_0^{B})\big]^{1/\alpha}$ & The budget where RL's early lead ends. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{The one-bit test. Observe the $\pass@k$ curves of base and RL; the sign of the large-$k$ gap settles the expansion question.}
+\label{tab:diagnostic}
+{\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Observation} & \textbf{What it means} & \textbf{Verdict} \\
+\midrule
+$\pass@k$ curves cross once & $\cov_r\le\cov_b$ (no coverage added) & sharpening; boundary not expanded \\
+RL leads at large $k$, gap widens & $\cov_r>\cov_b$ & expansion; coverage added \\
+\rowcolor{cnavy!9} curves cross twice & non-single-crossing change & not a pure sharpening \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The checklist is short; treat these as diagnostics, not defaults.
+\begin{enumerate}
+\item Report $\pass@k$ to large $k$ for \emph{both} base and policy, and state the sign of the large-$k$ gap: it is the expansion claim, made falsifiable.
+\item Read a crossover as a coverage loss, not a measurement artifact; read its absence as a coverage gain to be explained.
+\item When a single number is needed, report the pivot $\kstar$~\eqref{eq:pivot} next to $\pass@1$: it says where extra samples stop favoring the trained model.
+\item To move the boundary, target the never-solved atom $\pi_0$ (add coverage), not the middle of the difficulty law (sharpen); the crossover test reveals which of the two occurred.
+\item Do not expect ``$\pass@k$-preserving'' training to also be ``$\pass@1$-maximizing'' for free: Corollary~\ref{cor:nfl} forbids dominating the base curve without new coverage.
+\end{enumerate}
+
+\textbf{How to use this result.} The intended use is a single drop-in step when comparing a base and an RL model with $\pass@k$ curves. By Theorem~\ref{thm:single} the comparison is classified by four numbers and one sign: $\pass@1$ and large-$k$ $\pass@k$ for each model, the estimated coverage gap, and which branch the curve is on. The reusable form is a one-line call, \texttt{diagnose\_passk(k, base, rl)}, which reads the curves (no model fitting) and returns the branch (\texttt{sharpening}, \texttt{expansion}, or \texttt{non\_single\_crossing}), the pivot $\kstar$, and the large-$k$ gap whose sign carries the verdict (Appendix~\ref{app:repro}). The recommended one-sentence report states $\pass@1$, the large-$k$ gap, and the branch, which makes an expansion claim falsifiable rather than asserted; the Stability Theorem~\ref{thm:stable} is what licenses reading it off noisy estimated curves, since a small estimation error moves the verdict only inside an $\varepsilon$-band around the pivot.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+$\pass@k$ is not a benchmark curve to be fit but a Laplace transform to be read, and that one change of view organizes the RLVR crossover debate. Sharpening moves difficulty mass across a single crossing; the kernel $u^k$ is variation-diminishing; so the base and RL curves meet exactly once when single-shot accuracy is bought without new coverage, and no sharpening can beat the base everywhere. ``RL only sharpens'' and ``RL expands'' are then not rival readings of one picture but two branches of a single sign-change theorem, and the crossover is the certificate that tells them apart. Sharpening forges a sharper arrow; only added coverage widens the target. The mathematics predates the models by half a century, and a $\pass@k$ result is fully summarized by which side of the crossover it lives on.
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\titleformat{\section}{\normalfont\large\bfseries}{Appendix \thesection:}{0.45em}{}
+
+\section{Total positivity and the proof of Theorem~\ref{thm:single}}
+\label{app:proof}
+
+In one line, the proof formalizes a single fact: the transform behind $\pass@k$ can only smooth, never roughen, so one flip in difficulty cannot become several flips in the curve. Everything below makes that precise.
+
+\paragraph{The kernel is strictly totally positive.}
+A kernel $K(s,t)$ on $\mathcal S\times\mathcal T$ (both ordered) is \emph{totally positive of order $n$} (TP$_n$) if every $m\times m$ minor with $s_1<\dots<s_m$ and $t_1<\dots<t_m$ is nonnegative for $m\le n$, and strictly TP if these are positive. Take $K(k,u)=u^k$ on $k>0$, $u\in(0,1)$. Writing $u=e^{-x}$ with $x>0$ gives $K=e^{-kx}$, the exponential kernel, whose $m\times m$ determinant $\det(e^{-k_i x_j})$ is a generalized Vandermonde and is strictly positive for $0<k_1<\dots<k_m$ and $0<x_1<\dots<x_m$ \citep[Ch.~1]{karlin1968total}. Since $u\mapsto x=-\ln u$ is decreasing, $u^k$ is strictly TP in $(k,u)$ up to the fixed reversal of the $u$-order, which does not affect sign-change counts. Hence $u^k$ is strictly totally positive.
+
+\paragraph{Variation diminution.}
+For a signed measure $\nu$ on $(0,1)$ with finite variation, define $g(k)=\int u^k\,d\nu(u)$. Karlin's variation-diminishing theorem \citep[Ch.~5]{karlin1968total} (equivalently the variation-diminishing property of the Laplace transform \citep{schoenberg1951polya,widder1946laplace}) states
+\[
+\Svar(g)\;\le\;\Svar(\nu),
+\]
+where $\Svar(g)$ is the number of sign changes of $k\mapsto g(k)$ over $k\in(0,\infty)$ and $\Svar(\nu)$ counts the sign changes of the density of $\nu$ along $u$ (for an absolutely continuous part) together with the sign pattern of any boundary atoms. Moreover, if $\Svar(g)=\Svar(\nu)$ the two sign sequences agree in order.
+
+\paragraph{Conclusion.}
+Let $\nu=\tilde H_b-\tilde H_r$. Its absolutely continuous part has density $h_b-h_r$, which by Definition~\ref{def:sharpen} changes sign exactly once on $(0,1)$; the only atom is at $u=1$ (the never-solved masses), contributing the constant $g(\infty)=\pi_0^B-\pi_0^R$ and not an interior sign change. Thus $\Svar(\nu)=1$ and $\Svar(g)\le1$. Evaluating the boundary, $g(1)=\pass@1_r-\pass@1_b>0$ under (i) and $g(\infty)=\cov_r-\cov_b<0$ under (ii). A function that starts positive, ends negative, and changes sign at most once must change sign exactly once; the unique sign change is the pivot $\kstar$, with $g>0$ (RL ahead) for $k<\kstar$ and $g<0$ for $k>\kstar$. \hfill$\square$
+
+\paragraph{Equivalent cumulative form.}
+The same conclusion follows without signed-measure bookkeeping from Proposition~\ref{prop:cdf}: $g(k)=k\int_0^1(1-p)^{k-1}\psi(p)\,dp$ with $\psi=F_b-F_r$, and the kernel $(1-p)^{k-1}=e^{-(k-1)x}$ is again strictly totally positive, bounding $\Svar(g)$ by $\Svar(\psi)$. Definition~\ref{def:sharpen} gives $\Svar(\psi)=1$ for a sharpening, and the same endpoint signs pin the unique pivot. The main text leads with this form because the CDF gap is what the mode-seeking mechanism produces (Lemma~\ref{lem:mech}) and what is numerically robust to estimate.
+
+\paragraph{Tightness.}
+The bound is sharp: if $h_b-h_r$ changes sign $m$ times, $g$ may change sign up to $m$ times. Figure~\ref{fig:vdp} exhibits a difficulty change with two crossings whose $\pass@k$ gap also crosses twice, so single-crossing is necessary, not merely sufficient, for a unique pivot; a non-single-crossing change of difficulty (Table~\ref{tab:diagnostic}, last row) signals that the policy did more than sharpen.
+
+\paragraph{Proof of the Stability Theorem~\ref{thm:stable}.}
+Write the difficulty perturbation as $\nu=\nu_0+\eta$, so $g=g_0+\delta$ with $\delta(k)=\int_0^1 u^k\,d\eta(u)$ and $g_0(k)=\int_0^1 u^k\,d\nu_0(u)$. Since $0\le u^k\le1$ on $[0,1]$ for $k\ge1$,
+\[
+|\delta(k)|\;=\;\Big|\int_0^1 u^k\,d\eta\Big|\;\le\;\int_0^1 u^k\,d|\eta|\;\le\;\lVert\eta\rVert_{\mathrm{TV}}\;\le\;\varepsilon
+\qquad\text{for every }k\ge1,
+\]
+which is~\eqref{eq:stable}. The CDF form is the same statement read through Proposition~\ref{prop:cdf}: with $\psi=\psi_0+e$ and $\lVert e\rVert_\infty\le\varepsilon$, $\delta(k)=k\int_0^1(1-p)^{k-1}e(p)\,dp$, and the kernel $\rho_k(p)=k(1-p)^{k-1}$ is the $\mathrm{Beta}(1,k)$ density, a probability density on $[0,1]$ for every $k\ge1$ (it integrates to $1$). Thus $\delta(k)$ is a $\rho_k$-average of $e$ and $|\delta(k)|\le\lVert e\rVert_\infty\le\varepsilon$, again uniformly in $k$: the contraction constant is $1$ because the kernel averages rather than amplifies. That $g_0$ has at most one sign change is Proposition~\ref{prop:cdf} applied to $\nu_0$ (resp.\ $\psi_0$). Finally, where $|g_0(k)|>\varepsilon$ the inequality $|g(k)-g_0(k)|\le\varepsilon$ forces $\sgn g(k)=\sgn g_0(k)$; as $g_0$ changes sign at most once, $g$ matches that sign pattern outside the band $\{|g_0|\le\varepsilon\}$, and inside it $|g|\le|g_0|+\varepsilon\le2\varepsilon$. \hfill$\square$
+
+\section{The pivot formula}
+\label{app:pivot}
+
+The pivot formula answers a practical question in closed form: how many tries the base model needs before it catches the trained one.
+
+For a difficulty law with never-solved mass $\pi_0$ and a $\mathrm{Beta}(\alpha,\beta)$ solvable part of weight $1-\pi_0$, the miss curve is $\miss@k=\pi_0+(1-\pi_0)\,B(\beta+k,\alpha)/B(\beta,\alpha)$, and by Stirling
+\[
+\frac{B(\beta+k,\alpha)}{B(\beta,\alpha)}=\frac{\Gamma(\alpha+\beta)}{\Gamma(\beta)}\frac{\Gamma(\beta+k)}{\Gamma(\alpha+\beta+k)}\;\sim\;\frac{\Gamma(\alpha+\beta)}{\Gamma(\beta)}\,k^{-\alpha},
+\]
+so $\miss@k\to\pi_0+C\,k^{-\alpha}$ with $C=(1-\pi_0)\Gamma(\alpha+\beta)/\Gamma(\beta)$ and exponent $\alpha$ the solve-rate density shape at $p=0$ \citep[cf.][]{schaeffer2025powerlaws}. Setting $\miss@k_b=\miss@k_r$ with matched $\alpha$ gives $(C_b-C_r)k^{-\alpha}=\pi_0^R-\pi_0^B$ and hence Equation~\eqref{eq:pivot}. The estimate is exact in the tail; the finite-$k$ correction comes from the next Stirling term and is order $1/k$, which is why~\eqref{eq:pivot} overshoots the true root by $15$--$23\%$ over the tested range rather than matching it exactly.
+
+\section{Reproducibility}
+\label{app:repro}
+
+The law is not left to hand-waving: it is stress-tested against tens of thousands of simulated difficulty shifts and against released RLVR numbers, with every claim below a check that either passes or exhibits its own counterexample.
+
+Four scripts reproduce everything. \texttt{code/verify\_vdp.py} attacks the theorem numerically: it confirms (Test~1) that a canonical sharpening yields exactly one crossover; sweeps $30{,}000$ random policy pairs (Test~2) and finds \emph{zero} violations of the Karlin bound $\Svar(g)\le\Svar(\nu)$ and \emph{zero} cases where single-crossing difficulty yields more than one $\pass@k$ crossover; exhibits (Test~3) a genuine two-crossing example to show the bound is tight and the single-crossing condition load-bearing; confirms (Test~4) that adding coverage removes the crossover so that RL dominates at every $k$; checks (Test~5) the pivot formula~\eqref{eq:pivot} against the true root (ratio $1.15$--$1.23$ over five matched-tail cases); drives the Stability Theorem~\ref{thm:stable} (Test~6) by perturbing a single-crossing difficulty change by total variation $\varepsilon$ over $5{,}000$ trials, where $\lVert g-g_0\rVert_\infty$ stays below $\varepsilon$ in every trial and every stray sign change is confined to the $\varepsilon$-band; and exercises the one-bit \texttt{diagnose\_passk} test (Test~7), which recovers the sharpening and expansion branches from the curves alone. \texttt{code/verify\_sharpening.py} attacks the \emph{mechanism} (Section~\ref{sec:mechanism}): it verifies (S1) that the idealized answer-level tilt~\eqref{eq:answertilt} raises every solve rate and so admits no crossover; pushes $8{,}000$ random base difficulties (unimodal and U-shaped) through the mode-seeking map~\eqref{eq:modetilt} with collapse (S2) and finds the CDF gap single-crossing in \emph{every} case and the $\pass@k$ gap never crossing more than once; in every sharpening case ($\pass@1$ up, coverage down) the crossover, when its pivot $\kstar$ falls in the sampled $k$-window, is realized \emph{exactly} once, matching the theorem's guarantee of one crossing on $k\in[1,\infty)$; exhibits (S3) a ``leaky'' sharpening without the atom collapse whose CDF gap and $\pass@k$ gap both cross twice, confirming the collapse is load-bearing; pushes $1{,}522$ sharpening pairs (S4) through a genuine beta-binomial $\pass@k$ with intra-class correlation $\rho\in\{0.1,0.3\}$, finding the crossing count never exceeds one and never differs from the independent case (Proposition~\ref{prop:corr}); and attacks the lemma's uniformity (S5) along both heterogeneity axes: $4{,}000$ bases in which every problem draws its own tilt strength $\gamma_q$ (the CDF gap is single-crossing in all $4{,}000$, and every in-window sharpening case crosses exactly once), and $2{,}000$ in which each problem also sharpens around its own distractor point drawn from a band of half-width up to $0.15$, where the CDF gap stays pinned outside the band in every trial, the surrogate bound $\lVert g-g_0\rVert_\infty\le\varepsilon$ holds throughout, and no $\pass@k$ sign change escapes the $\varepsilon$-band. \texttt{scripts/make\_figures.py} regenerates the figures from the analytic difficulty model in \texttt{code/passk\_core.py}, including the $30{,}000$-pair variation-diminishing sweep (Figure~\ref{fig:vdp}, zero violations). The released-data exhibits read every number from auditable CSVs in \texttt{data/} rather than from literals in the plotting code: \texttt{data/yue2025\_tables.csv} holds the $18$ algorithm-by-benchmark and $12$ training-step cells of Figures~\ref{fig:realdata}--\ref{fig:certificate}, each row carrying a provenance string naming the exact table and row of \citet{yue2025limit} (Table~3 for algorithms, Table~4 for steps). The full base-vs-RL $\pass@k$ curves are digitized from the published figures: \texttt{scripts/digitize\_yue\_fig8.py} downloads the source PDF, renders the page (\texttt{pdftoppm}), and reads the Omni-MATH curve off Figure~8 by colour into \texttt{data/yue2025\_omni\_math\_passk\_digitized.csv} (each point within $0.02$ of the reported anchors), and \texttt{scripts/digitize\_dragoi\_fig1.py} does the same for the independent OMEGA curve of \citet[][Fig.~1]{breadthdepth2025}. \texttt{code/validate\_realdata.py} closes the loop on the released curves: it fits the single-crossing law to the Omni-MATH endpoints, holds out the interior digitized points, and reports the sup-norm residual $\varepsilon\approx0.027$ together with the single-crossing of the implied difficulty gap (the empirical content of Theorem~\ref{thm:stable}), and classifies OMEGA as the RL-leads branch within the sampled window. The environment is pinned in \texttt{pyproject.toml} (\texttt{uv sync}); seeds are fixed, so all checks and figures are reproducible. Everything runs on a CPU in under a minute. The complete source, data, and figure code are released at \url{https://github.com/bay-yearick-lab/passk-single-crossing-law}.
+
+\end{document}

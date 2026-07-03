@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If this note helps your work, please cite it."
+title: "The Single-Crossing Law: The pass@k Crossover in RLVR Is a Theorem, Not a Finding"
+type: article
+authors:
+  - family-names: Bay
+    given-names: Yong Yi
+    email: yongyibay@gmail.com
+  - family-names: Yearick
+    given-names: Kathleen A.
+    email: kallie.a.yearick@gmail.com
+year: 2026
+abstract: "Reinforcement learning is either making language models genuinely smarter or just making them more confident and less curious, and a year of benchmarks has not settled the fight. Both camps point to the same picture: train a model with verifiable rewards (RLVR) and it wins on the first answer but loses across many, its base model catching and passing it as the samples pile up. Plotted against the budget k, the two pass@k curves cross, once, cleanly, in figure after figure. One camp calls that crossover proof that RLVR only sharpens what the base already knew; another finds settings with no crossover and claims real expansion; a third blames the metric; and a stream of algorithms is built to train the crossing away. Every side reads the crossing as evidence about models. It is not evidence; it is a theorem. pass@k is the Laplace transform of one thing, how hard the problems are for the model, and sharpening is a single-crossing change of that difficulty. A classical property of such transforms (Karlin's variation-diminishing property) forbids more than one crossing, and forces exactly one when pass@1 rises without new coverage, at a closed-form pivot k*. The lone crossing in every plot is then not a property of today's models; it is the only shape the mathematics allows. Two verdicts follow. No sharpening can sit above the base curve at every budget: the pass@1 bought by concentrating probability is repaid in pass@k, exactly once. And the crossover is a certificate: its presence proves the reasoning boundary held still, a lasting lead proves it moved, so the whole expansion debate collapses to the sign of one gap, and on released numbers from six RL algorithms and a training sweep the sign lands as predicted. The argument was never empirical; it was a theorem waiting to be written."
+keywords:
+  - pass@k
+  - RLVR
+  - reinforcement learning with verifiable rewards
+  - test-time scaling
+  - sharpening
+  - diversity collapse
+  - reasoning boundary
+  - coverage
+  - single-crossing
+  - total positivity
+  - variation-diminishing
+  - Laplace transform

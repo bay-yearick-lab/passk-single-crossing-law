@@ -1,0 +1,26 @@
+# Python / uv
+__pycache__/
+*.pyc
+.venv/
+
+# LaTeX build artifacts (sources and figures/*.pdf are tracked)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+
+# assembled arXiv upload
+build/
+
+# digitization inputs and intermediates: the source PDFs are downloaded from
+# arXiv by scripts/digitize_*.py (curl) and the PNG renders are produced from
+# them, so neither is tracked; only the output CSVs in data/ are tracked.
+data/raw/*.pdf
+data/raw/*.png
+
+# OS
+.DS_Store

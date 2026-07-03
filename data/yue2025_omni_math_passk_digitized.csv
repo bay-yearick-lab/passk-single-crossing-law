@@ -1,0 +1,17 @@
+k,policy,pass_at_k,source
+1,Qwen2.5-7B-base,0.099,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+2,Qwen2.5-7B-base,0.166,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+4,Qwen2.5-7B-base,0.248,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+8,Qwen2.5-7B-base,0.33,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+16,Qwen2.5-7B-base,0.407,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+32,Qwen2.5-7B-base,0.481,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+64,Qwen2.5-7B-base,0.553,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+128,Qwen2.5-7B-base,0.618,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+256,Qwen2.5-7B-base,0.67,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+1,GRPO,0.248,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+2,GRPO,0.31,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+4,GRPO,0.371,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+8,GRPO,0.429,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+64,GRPO,0.59,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+128,GRPO,0.637,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
+256,GRPO,0.676,digitized from Yue et al. 2025 (arXiv:2504.13837) Figure 8 top-row Omni-MATH-Test panel; scripts/digitize_yue_fig8.py
