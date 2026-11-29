@@ -4,6 +4,8 @@
 
 Yong Yi Bay · Kathleen A. Yearick
 
+[![tests](https://github.com/bay-yearick-lab/passk-single-crossing-law/actions/workflows/tests.yml/badge.svg)](https://github.com/bay-yearick-lab/passk-single-crossing-law/actions/workflows/tests.yml)
+
 ![Sharpening moves difficulty mass outward with a growing never-solved atom, and the induced base and RL pass@k curves cross exactly once, at the pivot k*.](paper/figures/fig_mechanism.png)
 
 *The law in one exhibit. Left: RL piles solvable mass at p ≈ 1 and drops the rest
