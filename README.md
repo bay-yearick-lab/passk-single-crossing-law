@@ -119,3 +119,7 @@ LLM/RL systems into a law with a named order parameter, using one classical math
 
 Foundational notes: *Solve for the Hyperparameter, Skip the Search* (arXiv:2606.23575) and
 *Machine Learning vs Deep Learning: The Generalization Problem* (arXiv:2403.01621).
+
+## License
+
+Released under the MIT License ([LICENSE](LICENSE)).
